@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Smart Budgeting App</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f9;
+    margin: 0;
+    padding: 20px;
+}
+
+.container {
+    max-width: 800px;
+    margin: auto;
+}
+
+.card {
+    background: white;
+    padding: 20px;
+    border-radius: 15px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+h2 {
+    margin-top: 0;
+}
+
+input, select, button {
+    padding: 10px;
+    margin: 5px 0;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+}
+
+button {
+    background: #4CAF50;
+    color: white;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #45a049;
+}
+
+.list {
+    margin-top: 10px;
+}
+
+.progress {
+    background: #ddd;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 20px;
+    background: #4CAF50;
+    width: 0%;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+    <div class="card">
+        <h2>💰 Catatan Pengeluaran</h2>
+        <input type="text" id="nama" placeholder="Contoh: Kopi">
+        <input type="number" id="jumlah" placeholder="Jumlah (Rp)">
+        <select id="kategori">
+            <option value="kopi">Kopi</option>
+            <option value="makanan">Makanan</option>
+            <option value="hiburan">Hiburan</option>
+        </select>
+        <button onclick="tambahData()">Tambah</button>
+
+        <div class="list" id="list"></div>
+    </div>
+
+    <div class="card">
+        <h2>📊 Analisis</h2>
+        <p id="analisis">Belum ada data</p>
+    </div>
+
+    <div class="card">
+        <h2>💡 Saran Hemat</h2>
+        <p id="saran">Tambahkan pengeluaran dulu</p>
+    </div>
+
+    <div class="card">
+        <h2>🎯 Challenge Nabung</h2>
+        <p>Target: Rp 1.000.000</p>
+        <div class="progress">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <p id="progressText">0%</p>
+    </div>
+
+</div>
+
+<script>
+let data = [];
+let totalKopi = 0;
+let totalTabung = 0;
+
+function tambahData() {
+    let nama = document.getElementById("nama").value;
+    let jumlah = parseInt(document.getElementById("jumlah").value);
+    let kategori = document.getElementById("kategori").value;
+
+    if (!nama || !jumlah) return alert("Isi data dulu!");
+
+    data.push({nama, jumlah, kategori});
+
+    if (kategori === "kopi") {
+        totalKopi += jumlah;
+    }
+
+    totalTabung += jumlah * 0.2; // 20% dianggap bisa ditabung
+
+    render();
+}
+
+function render() {
+    let list = document.getElementById("list");
+    list.innerHTML = "";
+
+    data.forEach(item => {
+        list.innerHTML += `<p>${item.nama} - Rp${item.jumlah}</p>`;
+    });
+
+    // ANALISIS
+    let analisis = document.getElementById("analisis");
+    analisis.innerText = totalKopi > 100000 
+        ? `Kamu boros kopi Rp${totalKopi}/bulan 😅`
+        : "Pengeluaran kopi masih aman 👍";
+
+    // SARAN
+    let saran = document.getElementById("saran");
+    saran.innerText = totalKopi > 100000 
+        ? "Coba kurangi beli kopi di luar, bikin sendiri lebih hemat ☕"
+        : "Pertahankan pola pengeluaran kamu 👍";
+
+    // PROGRESS NABUNG
+    let persen = Math.min((totalTabung / 1000000) * 100, 100);
+    document.getElementById("progressBar").style.width = persen + "%";
+    document.getElementById("progressText").innerText = persen.toFixed(0) + "%";
+}
+</script>
+
+</body>
+</html>
